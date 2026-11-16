@@ -13,7 +13,7 @@
     
     <!-- Filters -->
     <div class="bg-secondary rounded-xl p-4 mb-6 border border-slate-800">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div class="md:col-span-2">
                 <input 
                     type="text" 
@@ -23,6 +23,7 @@
                     class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
                 >
             </div>
+            
             <select 
                 x-model="difficulty"
                 @change="resetAndLoad()"
@@ -33,6 +34,18 @@
                 <option value="Medium">Medium</option>
                 <option value="Hard">Hard</option>
             </select>
+            
+            <select 
+                x-model="company"
+                @change="resetAndLoad()"
+                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
+            >
+                <option value="">All Companies</option>
+                <template x-for="comp in availableCompanies" :key="comp.id">
+                    <option :value="comp.name" x-text="getCompanyEmoji(comp.name) + ' ' + comp.name"></option>
+                </template>
+            </select>
+            
             <button 
                 @click="resetFilters()"
                 class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
@@ -77,7 +90,7 @@
                     <th class="px-4 py-3 w-12">Status</th>
                     <th class="px-4 py-3">Title</th>
                     <th class="px-4 py-3 w-24">Difficulty</th>
-                    <th class="px-4 py-3 w-40 hidden md:table-cell">Topics</th>
+                    <th class="px-4 py-3 w-56 hidden md:table-cell">Tags</th>
                     <th class="px-4 py-3 w-24 hidden md:table-cell text-right">Acceptance</th>
                 </tr>
             </thead>
@@ -104,10 +117,18 @@
                         </td>
                         <td class="px-4 py-3 hidden md:table-cell">
                             <div class="flex flex-wrap gap-1">
-                                <template x-for="topic in (problem.topics || []).slice(0, 2)" :key="topic.id">
-                                    <span class="px-2 py-0.5 bg-slate-700 rounded text-xs text-slate-300" x-text="topic.name"></span>
+                                <template x-for="company in (problem.companies || []).slice(0, 1)" :key="company">
+                                    <span class="px-2 py-0.5 bg-blue-900/50 text-blue-300 rounded text-xs font-semibold whitespace-nowrap">
+                                        <span x-text="getCompanyEmoji(company)"></span>
+                                        <span x-text="company" class="ml-1"></span>
+                                    </span>
                                 </template>
-                                <span x-show="(problem.topics || []).length > 2" class="px-2 py-0.5 text-xs text-slate-500" x-text="'+' + ((problem.topics || []).length - 2)"></span>
+                                <template x-for="topic in (problem.topics || []).slice(0, 1)" :key="topic.id">
+                                    <span class="px-2 py-0.5 bg-slate-700 rounded text-xs text-slate-300 whitespace-nowrap" x-text="topic.name"></span>
+                                </template>
+                                <span x-show="((problem.companies || []).length + (problem.topics || []).length) > 2" 
+                                      class="px-2 py-0.5 text-xs text-slate-500" 
+                                      x-text="'+' + ((problem.companies || []).length + (problem.topics || []).length - 2)"></span>
                             </div>
                         </td>
                         <td class="px-4 py-3 hidden md:table-cell text-sm text-slate-400 text-right">
@@ -161,6 +182,8 @@ function problemList() {
         error: null,
         search: '',
         difficulty: '',
+        company: '',
+        availableCompanies: [],
         currentPage: 1,
         totalProblems: 0,
         solvedCount: 0,
@@ -173,16 +196,26 @@ function problemList() {
             if (this.initialized) return;
             this.initialized = true;
             
-            console.log('🔵 problemList init() called');
-            
             try {
+                await this.loadCompanies();
                 await this.loadSolvedStatus();
                 await this.loadProblems();
-                console.log('✅ problemList loaded:', this.problems.length, 'problems');
             } catch (e) {
-                console.error('❌ init error:', e);
-                this.error = 'Failed to initialize: ' + e.message;
+                console.error('init error:', e);
+                this.error = e.message;
                 this.loading = false;
+            }
+        },
+        
+        async loadCompanies() {
+            try {
+                const response = await apiFetch('/api/companies/');
+                if (response.ok) {
+                    this.availableCompanies = await response.json();
+                    console.log('✅ Loaded', this.availableCompanies.length, 'companies');
+                }
+            } catch (e) {
+                console.error('loadCompanies error:', e);
             }
         },
         
@@ -218,6 +251,7 @@ function problemList() {
                 });
                 if (this.search) params.append('search', this.search);
                 if (this.difficulty) params.append('difficulty', this.difficulty);
+                if (this.company) params.append('company', this.company);
                 
                 const response = await apiFetch(`/api/problems/?${params}`);
                 
@@ -242,6 +276,15 @@ function problemList() {
             }
         },
         
+        getCompanyEmoji(name) {
+            const emojis = {
+                'Google': '🔍', 'Amazon': '📦', 'Meta': '🎯', 'Microsoft': '🪟',
+                'Apple': '🍎', 'Netflix': '🎬', 'Uber': '🚗', 'Adobe': '🎨',
+                'Air BNB': '🏠', 'Akamai': '🌐',
+            };
+            return emojis[name] || '🏢';
+        },
+        
         resetAndLoad() {
             this.currentPage = 1;
             this.loadProblems();
@@ -250,6 +293,7 @@ function problemList() {
         resetFilters() {
             this.search = '';
             this.difficulty = '';
+            this.company = '';
             this.currentPage = 1;
             this.loadProblems();
         },
@@ -275,23 +319,6 @@ function problemList() {
         },
     };
 }
-
-// Debug helper — call from console
-window.debugProblems = () => {
-    const el = document.querySelector('[x-data]');
-    if (!el || !el._x_dataStack) {
-        console.error('❌ Alpine not initialized');
-        return;
-    }
-    const comp = el._x_dataStack[0];
-    console.log('State:', {
-        loading: comp.loading,
-        error: comp.error,
-        problems: comp.problems?.length,
-        totalProblems: comp.totalProblems,
-        solvedCount: comp.solvedCount,
-    });
-};
 </script>
 {% endblock %}
 

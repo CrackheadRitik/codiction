@@ -1,14 +1,14 @@
 """
 Codiction — Problems URLs
-
-URL routes for problems and topics.
 """
 
 from django.urls import path
 
 from apps.problems.views import (
+    CompanyListView,
     ProblemDetailView,
     ProblemListView,
+    ProblemListPageView,
     TopicDetailView,
     TopicListView,
 )
@@ -16,11 +16,13 @@ from apps.problems.views import (
 app_name = "problems"
 
 urlpatterns = [
-    # Problems
+    # Frontend pages
+    path("problems-page/", ProblemListPageView.as_view(), name="problem-list-page"),
+
+    # API endpoints
     path("problems/", ProblemListView.as_view(), name="problem-list"),
     path("problems/<slug:slug>/", ProblemDetailView.as_view(), name="problem-detail"),
-
-    # Topics
     path("topics/", TopicListView.as_view(), name="topic-list"),
     path("topics/<slug:slug>/", TopicDetailView.as_view(), name="topic-detail"),
+    path("companies/", CompanyListView.as_view(), name="company-list"),
 ]

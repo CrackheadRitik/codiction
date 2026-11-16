@@ -1,7 +1,5 @@
 """
 Codiction — Problems Serializers
-
-DRF serializers for Problem, Topic, and TestCase models.
 """
 
 from rest_framework import serializers
@@ -14,12 +12,7 @@ from apps.problems.models import (
 )
 
 
-# =====================================================
-# TOPIC
-# =====================================================
 class TopicSerializer(serializers.ModelSerializer):
-    """Serializer for Topic model."""
-
     problem_count = serializers.IntegerField(source="problems.count", read_only=True)
 
     class Meta:
@@ -28,39 +21,26 @@ class TopicSerializer(serializers.ModelSerializer):
 
 
 class TopicListSerializer(serializers.ModelSerializer):
-    """Lightweight topic serializer (for dropdowns, filters)."""
-
     class Meta:
         model = Topic
         fields = ["id", "name", "slug"]
 
 
-# =====================================================
-# TEST CASE
-# =====================================================
 class TestCaseSerializer(serializers.ModelSerializer):
-    """Serializer for TestCase model."""
-
     class Meta:
         model = TestCase
         fields = ["id", "input_data", "expected_output", "is_sample", "is_hidden", "order"]
 
 
 class TestCasePublicSerializer(serializers.ModelSerializer):
-    """Public test case serializer — hides hidden test cases."""
-
     class Meta:
         model = TestCase
         fields = ["id", "input_data", "expected_output", "order"]
 
 
-# =====================================================
-# PROBLEM
-# =====================================================
 class ProblemListSerializer(serializers.ModelSerializer):
-    """Lightweight serializer for problem list view."""
-
     topics = TopicListSerializer(many=True, read_only=True)
+    companies = serializers.SerializerMethodField()
     difficulty_display = serializers.CharField(source="get_difficulty_display", read_only=True)
 
     class Meta:
@@ -73,15 +53,18 @@ class ProblemListSerializer(serializers.ModelSerializer):
             "difficulty_display",
             "acceptance_rate",
             "topics",
+            "companies",
             "is_premium",
             "created_at",
         ]
 
+    def get_companies(self, obj):
+        return [pc.company.name for pc in obj.companies.all()]
+
 
 class ProblemDetailSerializer(serializers.ModelSerializer):
-    """Full serializer for problem detail view."""
-
     topics = TopicListSerializer(many=True, read_only=True)
+    companies = serializers.SerializerMethodField()
     sample_test_cases = serializers.SerializerMethodField()
     difficulty_display = serializers.CharField(source="get_difficulty_display", read_only=True)
     source_display = serializers.CharField(source="get_source_display", read_only=True)
@@ -100,6 +83,7 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
             "constraints",
             "hints",
             "topics",
+            "companies",
             "sample_test_cases",
             "source",
             "source_display",
@@ -108,15 +92,15 @@ class ProblemDetailSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def get_companies(self, obj):
+        return [pc.company.name for pc in obj.companies.all()]
+
     def get_sample_test_cases(self, obj):
-        """Return only sample test cases (not hidden ones)."""
         sample_cases = obj.test_cases.filter(is_sample=True)
         return TestCasePublicSerializer(sample_cases, many=True).data
 
 
 class ProblemCreateUpdateSerializer(serializers.ModelSerializer):
-    """Serializer for creating/updating problems (admin only)."""
-
     topic_ids = serializers.PrimaryKeyRelatedField(
         queryset=Topic.objects.all(),
         many=True,
@@ -148,7 +132,6 @@ class ProblemCreateUpdateSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
     def create(self, validated_data):
-        """Create problem and assign topics."""
         topic_ids = validated_data.pop("topic_ids", [])
         problem = Problem.objects.create(**validated_data)
         for topic in topic_ids:
@@ -156,7 +139,6 @@ class ProblemCreateUpdateSerializer(serializers.ModelSerializer):
         return problem
 
     def update(self, instance, validated_data):
-        """Update problem and reassign topics."""
         topic_ids = validated_data.pop("topic_ids", None)
         for attr, value in validated_data.items():
             setattr(instance, attr, value)

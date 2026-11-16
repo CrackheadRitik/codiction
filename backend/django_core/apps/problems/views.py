@@ -1,15 +1,14 @@
 """
 Codiction — Problems Views
-
-API endpoints for problems and topics.
 """
 
 from django.db.models import Count, Q
-from django.views.generic import DetailView, TemplateView
-from rest_framework import filters, generics, permissions
+from rest_framework import generics, permissions
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
 
 from apps.problems.models import Problem, Topic
+from apps.companies.models import Company
 from apps.problems.serializers import (
     ProblemDetailSerializer,
     ProblemListSerializer,
@@ -19,56 +18,37 @@ from apps.problems.serializers import (
 
 
 class ProblemPagination(PageNumberPagination):
-    """Custom pagination for problem list."""
-
     page_size = 20
     page_size_query_param = "page_size"
     max_page_size = 100
 
 
 class ProblemListView(generics.ListAPIView):
-    """
-    GET /api/problems/
-
-    List all published problems with filtering, search, and pagination.
-
-    Query params:
-        - difficulty: Easy | Medium | Hard
-        - topic: topic slug (e.g., "arrays")
-        - search: keyword (searches title + description)
-        - page: page number
-        - page_size: results per page (max 100)
-
-    Examples:
-        /api/problems/?difficulty=Easy
-        /api/problems/?topic=arrays
-        /api/problems/?search=two+sum
-        /api/problems/?difficulty=Medium&topic=dynamic-programming
-    """
+    """GET /api/problems/ — List problems with filters."""
 
     serializer_class = ProblemListSerializer
     permission_classes = [permissions.AllowAny]
     pagination_class = ProblemPagination
 
     def get_queryset(self):
-        """Filter and annotate the queryset."""
         queryset = (
             Problem.objects.filter(is_published=True)
-            .prefetch_related("topics")
+            .prefetch_related("topics", "companies__company")
             .order_by("-created_at")
         )
 
-        # Filter by difficulty
         difficulty = self.request.query_params.get("difficulty")
         if difficulty:
             queryset = queryset.filter(difficulty__iexact=difficulty)
 
-        # Filter by topic slug
         topic_slug = self.request.query_params.get("topic")
         if topic_slug:
             queryset = queryset.filter(topics__slug=topic_slug)
 
-        # Search by title or description
+        company = self.request.query_params.get("company")
+        if company:
+            queryset = queryset.filter(companies__company__name__iexact=company)
+
         search = self.request.query_params.get("search")
         if search:
             queryset = queryset.filter(
@@ -79,15 +59,10 @@ class ProblemListView(generics.ListAPIView):
 
 
 class ProblemDetailView(generics.RetrieveAPIView):
-    """
-    GET /api/problems/<slug>/
-
-    Retrieve a single problem with full details, sample test cases, and topics.
-    """
-
+    """GET /api/problems/<slug>/"""
     queryset = (
         Problem.objects.filter(is_published=True)
-        .prefetch_related("topics", "test_cases")
+        .prefetch_related("topics", "test_cases", "companies__company")
     )
     serializer_class = ProblemDetailSerializer
     permission_classes = [permissions.AllowAny]
@@ -95,12 +70,7 @@ class ProblemDetailView(generics.RetrieveAPIView):
 
 
 class TopicListView(generics.ListAPIView):
-    """
-    GET /api/topics/
-
-    List all topics with problem counts.
-    """
-
+    """GET /api/topics/"""
     queryset = Topic.objects.annotate(problem_count=Count("problems")).order_by("name")
     serializer_class = TopicSerializer
     permission_classes = [permissions.AllowAny]
@@ -108,35 +78,42 @@ class TopicListView(generics.ListAPIView):
 
 
 class TopicDetailView(generics.RetrieveAPIView):
-    """
-    GET /api/topics/<slug>/
-
-    Retrieve a single topic with its problems.
-    """
-
+    """GET /api/topics/<slug>/"""
     queryset = Topic.objects.all()
     serializer_class = TopicSerializer
     permission_classes = [permissions.AllowAny]
     lookup_field = "slug"
 
 
+class CompanyListView(generics.ListAPIView):
+    """GET /api/companies/ — List all companies."""
+    queryset = Company.objects.all().order_by("name")
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs):
+        companies = self.get_queryset()
+        data = [{"id": str(c.id), "name": c.name} for c in companies]
+        return Response(data)
+
+
+# =====================================================
+# FRONTEND TEMPLATE VIEWS
+# =====================================================
+from django.views.generic import DetailView, TemplateView
 
 
 class ProblemListPageView(TemplateView):
-    """Frontend: Problem list page."""
     template_name = "problems/list.html"
 
 
 class ProblemDetailPageView(DetailView):
-    """Frontend: Problem detail page with Monaco editor."""
-    
     model = Problem
     template_name = "problems/detail.html"
     context_object_name = "problem"
     slug_url_kwarg = "slug"
-    
+
     def get_queryset(self):
-        return Problem.objects.prefetch_related("topics", "test_cases").filter(is_published=True)
-
-
-    
+        return Problem.objects.prefetch_related(
+            "topics", "test_cases", "companies__company"
+        ).filter(is_published=True)
