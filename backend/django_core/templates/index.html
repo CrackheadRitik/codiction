@@ -3,71 +3,128 @@
 {% block title %}Codiction - Master Coding Interviews{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-20">
+<div class="relative overflow-hidden">
     
-    <!-- Hero -->
-    <div class="text-center mb-16">
-        <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
-            Get <span class="text-accent">Addicted</span><br>
-            to Getting Better
-        </h1>
-        <p class="text-xl md:text-2xl text-slate-400 max-w-2xl mx-auto mb-10">
-            Master coding interviews with company-specific leaderboards, 
-            real-time chat, and adaptive learning.
-        </p>
-        <div class="flex gap-4 justify-center flex-wrap">
-            {% if user.is_authenticated %}
-                <a href="/problems/" class="px-8 py-4 bg-accent text-primary rounded-lg font-bold text-lg hover:bg-sky-400 transition">
-                    Start Solving →
+    <!-- Connected nodes SVG pattern -->
+    <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="nodes" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+                <circle cx="50" cy="50" r="2" fill="#38bdf8">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite"/>
+                </circle>
+                <line x1="50" y1="50" x2="100" y2="0" stroke="#38bdf8" stroke-width="0.5" opacity="0.3"/>
+                <line x1="50" y1="50" x2="0" y2="100" stroke="#38bdf8" stroke-width="0.5" opacity="0.3"/>
+                <line x1="50" y1="50" x2="100" y2="100" stroke="#38bdf8" stroke-width="0.5" opacity="0.3"/>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#nodes)"/>
+    </svg>
+    
+    <!-- Floating orbs -->
+    <div class="absolute top-20 left-10 w-72 h-72 bg-accent/20 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+    
+    <div class="max-w-7xl mx-auto px-6 py-24 relative z-10">
+        
+        <!-- Hero -->
+        <div class="text-center mb-20">
+            <div class="inline-block mb-6 px-4 py-1.5 glass rounded-full text-sm reveal">
+                <span class="text-accent">✨</span>
+                <span class="text-slate-300">The smartest way to crack FAANG interviews</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-black mb-8 leading-none tracking-tight reveal">
+                Get <span class="gradient-text">Addicted</span><br>
+                to Getting Better
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-slate-400 max-w-3xl mx-auto mb-12 leading-relaxed reveal" style="transition-delay: 0.2s">
+                Master coding interviews with <span class="text-accent font-semibold">real company challenges</span>, 
+                <span class="text-purple-400 font-semibold">real-time chat</span>, and 
+                <span class="text-green-400 font-semibold">live leaderboards</span>.
+            </p>
+            
+            <div class="flex gap-4 justify-center flex-wrap reveal" style="transition-delay: 0.4s">
+                {% if user.is_authenticated %}
+                    <a href="/problems/" 
+                       class="px-8 py-4 bg-gradient-to-r from-accent to-purple-500 text-white rounded-xl font-bold text-lg btn-glow magnetic">
+                        Start Solving →
+                    </a>
+                {% else %}
+                    <a href="/register/" 
+                       class="px-8 py-4 bg-gradient-to-r from-accent to-purple-500 text-white rounded-xl font-bold text-lg btn-glow magnetic">
+                        Start Free — No Card Needed
+                    </a>
+                {% endif %}
+                <a href="/problems/" 
+                   class="px-8 py-4 glass rounded-xl font-semibold hover:border-accent/50 transition text-lg btn-glow">
+                    Browse Problems
                 </a>
-            {% else %}
-                <a href="/register/" class="px-8 py-4 bg-accent text-primary rounded-lg font-bold text-lg hover:bg-sky-400 transition">
-                    Start Free →
-                </a>
-            {% endif %}
-            <a href="/problems/" class="px-8 py-4 border-2 border-slate-700 rounded-lg font-semibold hover:border-accent hover:text-accent transition">
-                Browse Problems
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
+            <div class="glass rounded-2xl p-8 text-center card-hover reveal">
+                <div class="text-5xl font-black gradient-text mb-2">300+</div>
+                <div class="text-slate-400 font-medium">Coding Problems</div>
+            </div>
+            <div class="glass rounded-2xl p-8 text-center card-hover reveal" style="transition-delay: 0.1s">
+                <div class="text-5xl font-black gradient-text mb-2">50+</div>
+                <div class="text-slate-400 font-medium">Topics Covered</div>
+            </div>
+            <div class="glass rounded-2xl p-8 text-center card-hover reveal" style="transition-delay: 0.2s">
+                <div class="text-5xl font-black gradient-text mb-2">6</div>
+                <div class="text-slate-400 font-medium">FAANG Companies</div>
+            </div>
+        </div>
+        
+        <!-- Features -->
+        <div class="mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-4 reveal">
+                Why <span class="gradient-text">Codiction</span>?
+            </h2>
+            <p class="text-center text-slate-400 mb-12 text-lg reveal">Everything you need. Nothing you don't.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass rounded-2xl p-8 card-hover group reveal">
+                    <div class="text-5xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all inline-block">🎯</div>
+                    <h3 class="text-2xl font-bold mb-3">Company-Specific</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Filter problems by Google, Amazon, Meta, Microsoft. See exactly what each company asks.
+                    </p>
+                </div>
+                <div class="glass rounded-2xl p-8 card-hover group reveal" style="transition-delay: 0.1s">
+                    <div class="text-5xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all inline-block">💬</div>
+                    <h3 class="text-2xl font-bold mb-3">Real-Time Chat</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Connect with other coders. Share solutions, ask questions, find study buddies.
+                    </p>
+                </div>
+                <div class="glass rounded-2xl p-8 card-hover group reveal" style="transition-delay: 0.2s">
+                    <div class="text-5xl mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all inline-block">🏆</div>
+                    <h3 class="text-2xl font-bold mb-3">Live Leaderboards</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Compete globally and by company. Track your rank and climb to the top.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CTA -->
+        <div class="glass rounded-3xl p-12 text-center glow reveal">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                Ready to <span class="gradient-text">Get Cracked</span>?
+            </h2>
+            <p class="text-xl text-slate-400 mb-8">
+                Join the smartest coding interview prep platform.
+            </p>
+            <a href="/register/" 
+               class="inline-block px-10 py-5 bg-gradient-to-r from-accent to-purple-500 text-white rounded-xl font-bold text-xl btn-glow magnetic">
+                Create Free Account →
             </a>
         </div>
+        
     </div>
-    
-    <!-- Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
-        <div class="bg-secondary rounded-xl p-8 text-center border border-slate-800">
-            <div class="text-5xl font-bold text-accent mb-2">300+</div>
-            <div class="text-slate-400 text-lg">Coding Problems</div>
-        </div>
-        <div class="bg-secondary rounded-xl p-8 text-center border border-slate-800">
-            <div class="text-5xl font-bold text-accent mb-2">10+</div>
-            <div class="text-slate-400 text-lg">Topics Covered</div>
-        </div>
-        <div class="bg-secondary rounded-xl p-8 text-center border border-slate-800">
-            <div class="text-5xl font-bold text-accent mb-2">5</div>
-            <div class="text-slate-400 text-lg">Tech Companies</div>
-        </div>
-    </div>
-    
-    <!-- Features -->
-    <div class="mb-16">
-        <h2 class="text-3xl font-bold text-center mb-10">Why Codiction?</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-secondary rounded-xl p-8 border border-slate-800 hover:border-accent transition">
-                <div class="text-4xl mb-4">🎯</div>
-                <h3 class="text-xl font-bold mb-2">Company-Specific Prep</h3>
-                <p class="text-slate-400">Practice problems asked at Google, Amazon, Meta, Microsoft. See where you rank against other FAANG aspirants.</p>
-            </div>
-            <div class="bg-secondary rounded-xl p-8 border border-slate-800 hover:border-accent transition">
-                <div class="text-4xl mb-4">💬</div>
-                <h3 class="text-xl font-bold mb-2">Real-Time Chat</h3>
-                <p class="text-slate-400">Connect with other coders, share solutions, ask questions, and find study buddies—all within the platform.</p>
-            </div>
-            <div class="bg-secondary rounded-xl p-8 border border-slate-800 hover:border-accent transition">
-                <div class="text-4xl mb-4">🏆</div>
-                <h3 class="text-xl font-bold mb-2">Live Leaderboards</h3>
-                <p class="text-slate-400">Compete globally and by company. Track your progress and see exactly where you stand.</p>
-            </div>
-        </div>
-    </div>
-    
 </div>
 {% endblock %}

@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Codiction - Get Addicted to Getting Better{% endblock %}</title>
     
-    <!-- Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
     
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -16,60 +14,587 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#0f172a',
-                        secondary: '#1e293b',
+                        primary: '#030712',
+                        secondary: '#0f172a',
+                        tertiary: '#1e293b',
                         accent: '#38bdf8',
+                        glow: '#7dd3fc',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: '0.4' },
+                            '50%': { opacity: '0.8' },
+                        },
                     }
                 }
             }
         }
     </script>
     
-    <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.0/dist/cdn.min.js"></script>
     
-    <!-- Inter font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        /* ============================================
+           BASE STYLES
+           ============================================ */
+        * { -webkit-font-smoothing: antialiased; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
         code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* ============================================
+           SCROLLBAR
+           ============================================ */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, #334155, #1e293b);
+            border-radius: 5px;
+            border: 2px solid #030712;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #475569, #334155); }
+        
+        /* ============================================
+           SCROLL PROGRESS
+           ============================================ */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+            z-index: 9999;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        
+        /* ============================================
+           CURSOR GLOW
+           ============================================ */
+        .cursor-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+        body:hover .cursor-glow { opacity: 1; }
+        
+        /* ============================================
+           TECHY BACKGROUND LAYERS
+           ============================================ */
+        
+        /* Layer 1: Base mesh gradient */
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -5;
+            background: 
+                radial-gradient(at 20% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(at 80% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(at 40% 60%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                #030712;
+        }
+        
+        /* Layer 2: Pulsing grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -4;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            animation: grid-pulse 8s ease-in-out infinite;
+        }
+        @keyframes grid-pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Layer 3: Hexagon mesh */
+        .hex-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -4;
+            pointer-events: none;
+            opacity: 0.12;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2338bdf8' fill-opacity='0.2'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 60px 60px;
+            animation: hex-float 20s linear infinite;
+        }
+        @keyframes hex-float {
+            0% { background-position: 0 0; }
+            100% { background-position: 60px 60px; }
+        }
+        
+        /* Layer 4: Circuit board traces */
+        .circuit-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        .circuit-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            height: 1px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            animation: circuit-flow 4s linear infinite;
+        }
+        
+        .circuit-line.vertical {
+            width: 1px;
+            height: 100px;
+            background: linear-gradient(180deg, transparent, #a855f7, transparent);
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            animation: circuit-flow-v 3s linear infinite;
+        }
+        
+        @keyframes circuit-flow {
+            0% { transform: translateX(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(100vw); opacity: 0; }
+        }
+        
+        @keyframes circuit-flow-v {
+            0% { transform: translateY(-100px); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        
+        /* Layer 5: Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -3;
+            pointer-events: none;
+            animation: orb-pulse 8s ease-in-out infinite;
+            transition: transform 0.3s ease-out;
+            will-change: transform;
+        }
+        
+        .orb-blue {
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%);
+        }
+        
+        .orb-purple {
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%);
+        }
+        
+        .orb-green {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+        }
+        
+        @keyframes orb-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.15); opacity: 0.7; }
+        }
+        
+        /* Layer 6: Matrix code rain */
+        .code-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.18;
+        }
+        
+        .code-rain span {
+            position: absolute;
+            top: -100px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            animation: matrix-fall linear infinite;
+            text-shadow: 0 0 10px currentColor;
+        }
+        
+        .code-rain span.blue { color: #38bdf8; }
+        .code-rain span.purple { color: #a855f7; }
+        .code-rain span.green { color: #10b981; }
+        .code-rain span.pink { color: #ec4899; }
+        
+        @keyframes matrix-fall {
+            0% { transform: translateY(-100px); opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        
+        /* Layer 7: Data streams */
+        .data-streams {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .data-stream {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: rgba(56, 189, 248, 0.4);
+            white-space: nowrap;
+            animation: stream-flow linear infinite;
+            opacity: 0.5;
+        }
+        
+        @keyframes stream-flow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100vw); }
+        }
+        
+        /* Layer 8: Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            animation: particle-float linear infinite;
+        }
+        
+        @keyframes particle-float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translateY(90vh) scale(1); }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        
+        /* Layer 9: Radar sweep */
+        .radar {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 800px;
+            height: 800px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        .radar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            transform-origin: left center;
+            animation: radar-sweep 4s linear infinite;
+        }
+        
+        .radar::after {
+            content: '';
+            position: absolute;
+            inset: 20%;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+        }
+        
+        @keyframes radar-sweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Layer 10: Floating code snippets */
+        .code-snippets {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .code-snippet {
+            position: absolute;
+            color: rgba(56, 189, 248, 0.04);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 100px;
+            font-weight: 900;
+            animation: snippet-float 20s ease-in-out infinite;
+            user-select: none;
+        }
+        
+        @keyframes snippet-float {
+            0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); }
+            50% { transform: translateY(-40px) rotate(5deg) scale(1.1); }
+        }
+        
+        /* ============================================
+           UI COMPONENTS
+           ============================================ */
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        /* Glow */
+        .glow {
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 8s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        /* Glitch on hover */
+        .glitch-hover:hover {
+            animation: glitch 0.3s ease;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+        
+        /* Button glow */
+        .btn-glow {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .btn-glow:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(56, 189, 248, 0.4);
+        }
+        
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-glow:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* Ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to { transform: scale(4); opacity: 0; }
+        }
+        
+        /* Card hover */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .card-hover:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 40px rgba(56, 189, 248, 0.15);
+        }
+        
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Magnetic button */
+        .magnetic {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform;
+        }
+        
         [x-cloak] { display: none !important; }
     </style>
     
     {% block extra_css %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col text-slate-200 relative">
     
-    <!-- Navbar -->
-    <nav class="bg-secondary border-b border-slate-800 sticky top-0 z-50">
+    <!-- ============================================
+         ADVANCED TECHY BACKGROUND (10 LAYERS)
+         ============================================ -->
+    
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scroll-progress" style="width: 0%;"></div>
+    
+    <!-- Cursor glow -->
+    <div class="cursor-glow" id="cursor-glow"></div>
+    
+    <!-- Layer 1: Base mesh gradient -->
+    <div class="bg-mesh"></div>
+    
+    <!-- Layer 2: Pulsing grid -->
+    <div class="bg-grid"></div>
+    
+    <!-- Layer 3: Hexagon mesh -->
+    <div class="hex-mesh"></div>
+    
+    <!-- Layer 4: Circuit board traces -->
+    <div class="circuit-bg" id="circuit-bg"></div>
+    
+    <!-- Layer 5: Glowing orbs -->
+    <div class="orb orb-blue" data-parallax="0.02" style="top: 10%; left: 10%; width: 500px; height: 500px;"></div>
+    <div class="orb orb-purple" data-parallax="-0.015" style="top: 60%; right: 10%; width: 400px; height: 400px; animation-delay: 2s;"></div>
+    <div class="orb orb-green" data-parallax="0.01" style="bottom: 10%; left: 30%; width: 350px; height: 350px; animation-delay: 4s;"></div>
+    
+    <!-- Layer 6: Matrix code rain -->
+    <div class="code-rain" id="code-rain"></div>
+    
+    <!-- Layer 7: Data streams -->
+    <div class="data-streams" id="data-streams"></div>
+    
+    <!-- Layer 8: Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Layer 9: Radar sweep -->
+    <div class="radar"></div>
+    
+    <!-- Layer 10: Floating code snippets -->
+    <div class="code-snippets">
+        <span class="code-snippet" style="top: 10%; left: 5%;">{ }</span>
+        <span class="code-snippet" style="top: 25%; right: 8%; animation-delay: 3s;"></></span>
+        <span class="code-snippet" style="top: 70%; left: 10%; animation-delay: 6s;">=>;</span>
+        <span class="code-snippet" style="top: 50%; right: 15%; animation-delay: 9s;">[ ]</span>
+        <span class="code-snippet" style="top: 85%; right: 25%; animation-delay: 12s;">{...}</span>
+        <span class="code-snippet" style="top: 40%; left: 20%; animation-delay: 15s;">&&</span>
+        <span class="code-snippet" style="top: 60%; left: 40%; animation-delay: 18s;">const</span>
+        <span class="code-snippet" style="top: 20%; right: 35%; animation-delay: 5s;">async</span>
+    </div>
+    
+    <!-- ============================================
+         NAVBAR
+         ============================================ -->
+    <nav class="glass sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
-                <a href="/" class="flex items-center gap-2 text-xl font-bold">
-                    <span class="text-2xl">🏆</span>
-                    <span class="text-accent">Codiction</span>
+                <a href="/" class="flex items-center gap-2 text-xl font-bold group">
+                    <span class="text-2xl group-hover:scale-110 group-hover:rotate-12 transition-all">🏆</span>
+                    <span class="gradient-text font-extrabold">Codiction</span>
                 </a>
                 
-                <div class="hidden md:flex items-center gap-6 text-sm">
-                    <a href="/problems/" class="hover:text-accent transition">Problems</a>
-                    <a href="/leaderboard/" class="hover:text-accent transition">Leaderboard</a>
-                    <a href="/messages/" class="hover:text-accent transition">Chat</a>
-                    <a href="/profile/" class="hover:text-accent transition">Profile</a>
+                <div class="hidden md:flex items-center gap-1">
+                    <a href="/problems/" class="relative px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800/50 transition-colors group">
+                        Problems
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="/leaderboard/" class="relative px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800/50 transition-colors group">
+                        Leaderboard
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="/messages/" class="relative px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800/50 transition-colors group">
+                        Chat
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="/profile/" class="relative px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800/50 transition-colors group">
+                        Profile
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent group-hover:w-full transition-all duration-300"></span>
+                    </a>
                 </div>
                 
-                <div class="flex items-center gap-3 text-sm">
-                    <span id="nav-user-email" class="text-slate-400 hidden md:inline"></span>
-                    <button id="nav-logout-btn" onclick="logout()" style="display: none;" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded transition">
+                <div class="flex items-center gap-2 text-sm">
+                    <span id="nav-user-email" class="text-slate-400 hidden md:inline font-medium"></span>
+                    <button id="nav-logout-btn" onclick="logout()" style="display: none;" 
+                            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition font-medium">
                         Logout
                     </button>
-                    <a id="nav-login-link" href="/login/" class="px-3 py-1.5 hover:text-accent transition">Login</a>
-                    <a id="nav-register-link" href="/register/" class="px-3 py-1.5 bg-accent text-primary rounded font-semibold hover:bg-sky-400 transition">
-                        Sign Up
+                    <a id="nav-login-link" href="/login/" 
+                       class="px-4 py-2 hover:text-accent transition font-medium">Login</a>
+                    <a id="nav-register-link" href="/register/" 
+                       class="px-4 py-2 bg-gradient-to-r from-accent to-purple-500 text-white rounded-lg font-semibold btn-glow">
+                        Sign Up Free
                     </a>
                 </div>
             </div>
@@ -77,61 +602,52 @@
     </nav>
     
     <!-- Main Content -->
-    <main class="flex-1">
+    <main class="flex-1 relative">
         {% block content %}{% endblock %}
     </main>
     
     <!-- Footer -->
-    <footer class="bg-secondary border-t border-slate-800 py-6 mt-auto">
+    <footer class="glass py-8 mt-auto relative z-10">
         <div class="max-w-7xl mx-auto px-6 text-center text-sm text-slate-500">
-            <p>© 2026 Codiction — Get Addicted to Getting Better.</p>
+            <p class="mb-2">© 2026 Codiction — Get Addicted to Getting Better.</p>
+            <p class="flex items-center justify-center gap-4">
+                <a href="#" class="hover:text-accent transition">About</a>
+                <span>·</span>
+                <a href="#" class="hover:text-accent transition">Privacy</a>
+                <span>·</span>
+                <a href="#" class="hover:text-accent transition">Terms</a>
+            </p>
         </div>
     </footer>
     
-    <!-- =====================================================
-         AUTH HELPERS (GLOBAL — outside all blocks)
-         ===================================================== -->
+    <!-- ============================================
+         AUTH HELPERS
+         ============================================ -->
     <script>
-        // =====================================================
-        // TOKEN HELPERS
-        // =====================================================
-        function getToken() {
-            return localStorage.getItem('access_token');
-        }
-        
-        function getRefreshToken() {
-            return localStorage.getItem('refresh_token');
-        }
-        
+        function getToken() { return localStorage.getItem('access_token'); }
+        function getRefreshToken() { return localStorage.getItem('refresh_token'); }
         function setTokens(access, refresh) {
             localStorage.setItem('access_token', access);
             if (refresh) localStorage.setItem('refresh_token', refresh);
         }
-        
         function clearTokens() {
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
         }
-        
         function logout() {
             clearTokens();
             window.location.href = '/';
         }
         
-        // =====================================================
-        // AUTO-REFRESH TOKEN
-        // =====================================================
         async function refreshAccessToken() {
             const refreshToken = getRefreshToken();
             if (!refreshToken) return null;
-            
             try {
                 const response = await fetch('/api/accounts/refresh/', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({refresh: refreshToken}),
                 });
-                
                 if (response.ok) {
                     const data = await response.json();
                     setTokens(data.access);
@@ -140,29 +656,18 @@
                     clearTokens();
                     return null;
                 }
-            } catch (e) {
-                console.error('Token refresh failed:', e);
-                return null;
-            }
+            } catch (e) { return null; }
         }
         
-        // =====================================================
-        // AUTHENTICATED FETCH (auto-retry on 401)
-        // =====================================================
         async function apiFetch(url, options = {}) {
             options.headers = options.headers || {};
-            
             const token = getToken();
             if (token && !options.headers['Authorization']) {
                 options.headers['Authorization'] = `Bearer ${token}`;
             }
-            
             let response = await fetch(url, options);
-            
             if (response.status === 401) {
-                console.log('401 - attempting token refresh');
                 const newToken = await refreshAccessToken();
-                
                 if (newToken) {
                     options.headers['Authorization'] = `Bearer ${newToken}`;
                     response = await fetch(url, options);
@@ -172,13 +677,9 @@
                     throw new Error('Authentication failed');
                 }
             }
-            
             return response;
         }
         
-        // =====================================================
-        // NAVBAR AUTH STATE
-        // =====================================================
         async function updateNavAuthState() {
             const token = getToken();
             const emailEl = document.getElementById('nav-user-email');
@@ -189,30 +690,23 @@
             if (!emailEl) return;
             
             if (token) {
-                // User is logged in — try to get their email
                 try {
                     const response = await apiFetch('/api/accounts/me/');
                     if (response.ok) {
                         const user = await response.json();
                         emailEl.textContent = user.email;
                     } else {
-                        // Token invalid, clear it
                         clearTokens();
-                        emailEl.textContent = '';
                         if (logoutBtn) logoutBtn.style.display = 'none';
                         if (loginLink) loginLink.style.display = 'inline-block';
                         if (registerLink) registerLink.style.display = 'inline-block';
                         return;
                     }
-                } catch (e) {
-                    console.log('Could not get user info:', e);
-                }
-                
+                } catch (e) {}
                 if (logoutBtn) logoutBtn.style.display = 'inline-block';
                 if (loginLink) loginLink.style.display = 'none';
                 if (registerLink) registerLink.style.display = 'none';
             } else {
-                // Not logged in
                 emailEl.textContent = '';
                 if (logoutBtn) logoutBtn.style.display = 'none';
                 if (loginLink) loginLink.style.display = 'inline-block';
@@ -220,13 +714,209 @@
             }
         }
         
-        // Run on page load
         document.addEventListener('DOMContentLoaded', updateNavAuthState);
+    </script>
+    
+    <!-- ============================================
+         TECHY BACKGROUND GENERATORS
+         ============================================ -->
+    <script>
+        // ===== Circuit Lines Generator =====
+        function generateCircuitLines() {
+            const container = document.getElementById('circuit-bg');
+            if (!container) return;
+            
+            // Horizontal circuit lines
+            for (let i = 0; i < 8; i++) {
+                const line = document.createElement('div');
+                line.className = 'circuit-line';
+                line.style.top = `${Math.random() * 100}%`;
+                line.style.width = `${100 + Math.random() * 200}px`;
+                line.style.animationDuration = `${3 + Math.random() * 4}s`;
+                line.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(line);
+            }
+            
+            // Vertical circuit lines
+            for (let i = 0; i < 6; i++) {
+                const line = document.createElement('div');
+                line.className = 'circuit-line vertical';
+                line.style.left = `${Math.random() * 100}%`;
+                line.style.height = `${100 + Math.random() * 200}px`;
+                line.style.animationDuration = `${2 + Math.random() * 3}s`;
+                line.style.animationDelay = `${Math.random() * 4}s`;
+                container.appendChild(line);
+            }
+        }
         
-        // =====================================================
-        // DEBUG LOG
-        // =====================================================
-        console.log('✅ Auth helpers loaded: getToken, apiFetch, refreshAccessToken, logout, setTokens');
+        // ===== Data Streams Generator =====
+        function generateDataStreams() {
+            const container = document.getElementById('data-streams');
+            if (!container) return;
+            
+            const snippets = [
+                '0x1F4A2B3C', 'SELECT * FROM users', 'GET /api/problems', 'HTTP/2 200',
+                'const data = await fetch', '{"status":"ok"}', 'POST /api/submit',
+                'import { useState }', 'db.users.find({})', '200 OK 45ms',
+                'return Promise.resolve', 'async function', 'git commit -m',
+                'npm run build', 'docker run -d', 'kubectl apply -f',
+                'redis-cli ping', 'celery -A app worker',
+            ];
+            
+            for (let i = 0; i < 15; i++) {
+                const stream = document.createElement('div');
+                stream.className = 'data-stream';
+                stream.textContent = snippets[Math.floor(Math.random() * snippets.length)];
+                stream.style.top = `${Math.random() * 100}%`;
+                stream.style.animationDuration = `${10 + Math.random() * 15}s`;
+                stream.style.animationDelay = `${Math.random() * 20}s`;
+                container.appendChild(stream);
+            }
+        }
+        
+        // ===== Matrix Code Rain Generator =====
+        function generateCodeRain() {
+            const container = document.getElementById('code-rain');
+            if (!container) return;
+            
+            const chars = '01{}[]()<>;=+-*/&|!?~^%$#@abcdef'.split('');
+            const colors = ['blue', 'purple', 'green', 'pink'];
+            const columnCount = Math.floor(window.innerWidth / 35);
+            
+            for (let i = 0; i < columnCount; i++) {
+                const span = document.createElement('span');
+                span.textContent = chars[Math.floor(Math.random() * chars.length)];
+                span.className = colors[Math.floor(Math.random() * colors.length)];
+                span.style.left = `${i * 35 + Math.random() * 15}px`;
+                span.style.animationDuration = `${3 + Math.random() * 8}s`;
+                span.style.animationDelay = `${Math.random() * 10}s`;
+                span.style.fontSize = `${10 + Math.random() * 6}px`;
+                span.style.opacity = 0.4 + Math.random() * 0.6;
+                container.appendChild(span);
+            }
+        }
+        
+        // ===== Particles Generator =====
+        function generateParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            
+            const colors = ['#38bdf8', '#a855f7', '#10b981', '#ec4899'];
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDuration = `${15 + Math.random() * 20}s`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                particle.style.opacity = 0.3 + Math.random() * 0.7;
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = color;
+                particle.style.boxShadow = `0 0 10px ${color}, 0 0 20px ${color}`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // ===== LIVE GESTURES =====
+        
+        // 1. Cursor glow + parallax orbs
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.getElementById('cursor-glow');
+            if (glow) {
+                glow.style.left = `${e.clientX}px`;
+                glow.style.top = `${e.clientY}px`;
+            }
+            
+            // Parallax orbs
+            document.querySelectorAll('[data-parallax]').forEach(el => {
+                const speed = parseFloat(el.dataset.parallax);
+                const x = (window.innerWidth / 2 - e.clientX) * speed;
+                const y = (window.innerHeight / 2 - e.clientY) * speed;
+                el.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+        
+        // 2. Scroll progress bar
+        window.addEventListener('scroll', () => {
+            const scrollProgress = document.getElementById('scroll-progress');
+            if (!scrollProgress) return;
+            
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            scrollProgress.style.width = `${scrollPercent}%`;
+        });
+        
+        // 3. Ripple effect on buttons
+        document.addEventListener('click', (e) => {
+            const button = e.target.closest('.btn-glow');
+            if (!button) return;
+            
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size/2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size/2}px`;
+            button.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        });
+        
+        // 4. Scroll reveal
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                revealObserver.observe(el);
+            });
+        });
+        
+        // 5. Magnetic buttons
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.magnetic').forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+                });
+                
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = 'translate(0, 0)';
+                });
+            });
+        });
+        
+        // ===== INITIALIZE ON LOAD =====
+        document.addEventListener('DOMContentLoaded', () => {
+            generateCircuitLines();
+            generateDataStreams();
+            generateCodeRain();
+            generateParticles();
+        });
+        
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const rain = document.getElementById('code-rain');
+                if (rain) {
+                    rain.innerHTML = '';
+                    generateCodeRain();
+                }
+            }, 500);
+        });
     </script>
     
     {% block extra_js %}{% endblock %}

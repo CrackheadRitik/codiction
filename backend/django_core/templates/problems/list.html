@@ -3,173 +3,197 @@
 {% block title %}Problems - Codiction{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-8" x-data="problemList()" x-init="setTimeout(() => init(), 50)">
+<div class="relative">
     
-    <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold mb-2">Problems</h1>
-        <p class="text-slate-400">Solve problems, track progress, master interviews</p>
-    </div>
+    <!-- Hero gradient for problems page -->
+    <div class="absolute top-0 left-0 right-0 h-96 bg-gradient-to-b from-accent/10 via-purple-500/5 to-transparent pointer-events-none"></div>
     
-    <!-- Filters -->
-    <div class="bg-secondary rounded-xl p-4 mb-6 border border-slate-800">
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div class="md:col-span-2">
-                <input 
-                    type="text" 
-                    x-model="search"
-                    @input.debounce.500ms="resetAndLoad()"
-                    placeholder="🔍 Search problems..."
-                    class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
-                >
-            </div>
-            
-            <select 
-                x-model="difficulty"
-                @change="resetAndLoad()"
-                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
-            >
-                <option value="">All Difficulties</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-            </select>
-            
-            <select 
-                x-model="company"
-                @change="resetAndLoad()"
-                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
-            >
-                <option value="">All Companies</option>
-                <template x-for="comp in availableCompanies" :key="comp.id">
-                    <option :value="comp.name" x-text="getCompanyEmoji(comp.name) + ' ' + comp.name"></option>
-                </template>
-            </select>
-            
-            <button 
-                @click="resetFilters()"
-                class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition"
-            >
-                Reset
-            </button>
-        </div>
-    </div>
+    <!-- Circuit pattern overlay -->
+    <svg class="absolute top-0 right-0 w-96 h-96 opacity-10 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="circuit" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+                <path d="M 0 40 L 40 40 L 40 80" fill="none" stroke="#38bdf8" stroke-width="1"/>
+                <path d="M 80 40 L 40 40 L 40 0" fill="none" stroke="#a855f7" stroke-width="1"/>
+                <circle cx="40" cy="40" r="3" fill="#38bdf8"/>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#circuit)"/>
+    </svg>
     
-    <!-- Stats -->
-    <div class="grid grid-cols-3 gap-4 mb-6">
-        <div class="bg-secondary rounded-lg p-4 border border-slate-800 text-center">
-            <div class="text-2xl font-bold text-accent" x-text="totalProblems || '—'"></div>
-            <div class="text-sm text-slate-400">Total Problems</div>
-        </div>
-        <div class="bg-secondary rounded-lg p-4 border border-slate-800 text-center">
-            <div class="text-2xl font-bold text-green-400" x-text="solvedCount || 0"></div>
-            <div class="text-sm text-slate-400">Solved by You</div>
-        </div>
-        <div class="bg-secondary rounded-lg p-4 border border-slate-800 text-center">
-            <div class="text-2xl font-bold text-sky-400" x-text="currentPage"></div>
-            <div class="text-sm text-slate-400">Current Page</div>
-        </div>
-    </div>
-    
-    <!-- Loading -->
-    <div x-show="loading" class="text-center py-12">
-        <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-accent border-t-transparent"></div>
-        <p class="mt-2 text-slate-400">Loading problems...</p>
-    </div>
-    
-    <!-- Error -->
-    <div x-show="error" x-cloak class="bg-red-900/50 border border-red-800 text-red-200 p-4 rounded-lg mb-6">
-        <span x-text="error"></span>
-    </div>
-    
-    <!-- Problems Table -->
-    <div x-show="!loading && !error" x-cloak class="bg-secondary rounded-xl border border-slate-800 overflow-hidden">
-        <table class="w-full">
-            <thead class="bg-slate-800/50 border-b border-slate-700">
-                <tr class="text-left text-sm text-slate-400">
-                    <th class="px-4 py-3 w-12">Status</th>
-                    <th class="px-4 py-3">Title</th>
-                    <th class="px-4 py-3 w-24">Difficulty</th>
-                    <th class="px-4 py-3 w-56 hidden md:table-cell">Tags</th>
-                    <th class="px-4 py-3 w-24 hidden md:table-cell text-right">Acceptance</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-                <template x-for="problem in problems" :key="problem.id">
-                    <tr class="hover:bg-slate-800/50 transition cursor-pointer" @click="goToProblem(problem.slug)">
-                        <td class="px-4 py-3 text-center">
-                            <span x-show="problem.solved" class="text-green-400 text-lg">✅</span>
-                            <span x-show="!problem.solved" class="text-slate-600">○</span>
-                        </td>
-                        <td class="px-4 py-3">
-                            <span class="font-medium hover:text-accent transition" x-text="problem.title"></span>
-                        </td>
-                        <td class="px-4 py-3">
-                            <span 
-                                class="px-2 py-1 rounded text-xs font-semibold"
-                                :class="{
-                                    'bg-green-900/50 text-green-300': problem.difficulty === 'Easy',
-                                    'bg-yellow-900/50 text-yellow-300': problem.difficulty === 'Medium',
-                                    'bg-red-900/50 text-red-300': problem.difficulty === 'Hard',
-                                }"
-                                x-text="problem.difficulty"
-                            ></span>
-                        </td>
-                        <td class="px-4 py-3 hidden md:table-cell">
-                            <div class="flex flex-wrap gap-1">
-                                <template x-for="company in (problem.companies || []).slice(0, 1)" :key="company">
-                                    <span class="px-2 py-0.5 bg-blue-900/50 text-blue-300 rounded text-xs font-semibold whitespace-nowrap">
-                                        <span x-text="getCompanyEmoji(company)"></span>
-                                        <span x-text="company" class="ml-1"></span>
-                                    </span>
-                                </template>
-                                <template x-for="topic in (problem.topics || []).slice(0, 1)" :key="topic.id">
-                                    <span class="px-2 py-0.5 bg-slate-700 rounded text-xs text-slate-300 whitespace-nowrap" x-text="topic.name"></span>
-                                </template>
-                                <span x-show="((problem.companies || []).length + (problem.topics || []).length) > 2" 
-                                      class="px-2 py-0.5 text-xs text-slate-500" 
-                                      x-text="'+' + ((problem.companies || []).length + (problem.topics || []).length - 2)"></span>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 hidden md:table-cell text-sm text-slate-400 text-right">
-                            <span x-text="problem.acceptance_rate + '%'"></span>
-                        </td>
-                    </tr>
-                </template>
-            </tbody>
-        </table>
+    <div class="max-w-7xl mx-auto px-6 py-8 relative z-10" x-data="problemList()" x-init="setTimeout(() => init(), 50)">
         
-        <div x-show="problems.length === 0 && !loading" class="p-12 text-center">
-            <div class="text-6xl mb-4">🔍</div>
-            <h3 class="text-xl font-bold mb-2">No problems found</h3>
-            <p class="text-slate-400 mb-4">Try adjusting your filters</p>
-            <button @click="resetFilters()" class="px-6 py-2 bg-accent text-primary rounded-lg font-semibold">
-                Reset Filters
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="inline-block mb-3 px-3 py-1 glass rounded-full text-xs">
+                <span class="text-green-400 animate-pulse">●</span>
+                <span class="text-slate-400 ml-1" x-text="totalProblems + ' problems available'"></span>
+            </div>
+            <h1 class="text-5xl font-black mb-3">
+                Solve. <span class="gradient-text">Rank.</span> Get Hired.
+            </h1>
+            <p class="text-slate-400 text-lg">Filter by company. Master algorithms. Crack the interview.</p>
+        </div>
+        
+        <!-- Filters -->
+        <div class="glass rounded-xl p-4 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div class="md:col-span-2">
+                    <input 
+                        type="text" 
+                        x-model="search"
+                        @input.debounce.500ms="resetAndLoad()"
+                        placeholder="🔍 Search problems..."
+                        class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
+                    >
+                </div>
+                
+                <select 
+                    x-model="difficulty"
+                    @change="resetAndLoad()"
+                    class="px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
+                >
+                    <option value="">All Difficulties</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+                
+                <select 
+                    x-model="company"
+                    @change="resetAndLoad()"
+                    class="px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
+                >
+                    <option value="">All Companies</option>
+                    <template x-for="comp in availableCompanies" :key="comp.id">
+                        <option :value="comp.name" x-text="getCompanyEmoji(comp.name) + ' ' + comp.name"></option>
+                    </template>
+                </select>
+                
+                <button 
+                    @click="resetFilters()"
+                    class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition btn-glow"
+                >
+                    Reset
+                </button>
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="glass rounded-lg p-4 text-center card-hover">
+                <div class="text-2xl font-bold text-accent" x-text="totalProblems || '—'"></div>
+                <div class="text-sm text-slate-400">Total Problems</div>
+            </div>
+            <div class="glass rounded-lg p-4 text-center card-hover">
+                <div class="text-2xl font-bold text-green-400" x-text="solvedCount || 0"></div>
+                <div class="text-sm text-slate-400">Solved by You</div>
+            </div>
+            <div class="glass rounded-lg p-4 text-center card-hover">
+                <div class="text-2xl font-bold text-sky-400" x-text="currentPage"></div>
+                <div class="text-sm text-slate-400">Current Page</div>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div x-show="loading" class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-accent border-t-transparent"></div>
+            <p class="mt-2 text-slate-400">Loading problems...</p>
+        </div>
+        
+        <!-- Error -->
+        <div x-show="error" x-cloak class="bg-red-900/50 border border-red-800 text-red-200 p-4 rounded-lg mb-6">
+            <span x-text="error"></span>
+        </div>
+        
+        <!-- Problems Table -->
+        <div x-show="!loading && !error" x-cloak class="glass rounded-xl overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-slate-800/50 border-b border-slate-700">
+                    <tr class="text-left text-sm text-slate-400">
+                        <th class="px-4 py-3 w-12">Status</th>
+                        <th class="px-4 py-3">Title</th>
+                        <th class="px-4 py-3 w-24">Difficulty</th>
+                        <th class="px-4 py-3 w-56 hidden md:table-cell">Tags</th>
+                        <th class="px-4 py-3 w-24 hidden md:table-cell text-right">Acceptance</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50">
+                    <template x-for="problem in problems" :key="problem.id">
+                        <tr class="hover:bg-slate-800/30 transition cursor-pointer group" @click="goToProblem(problem.slug)">
+                            <td class="px-4 py-3 text-center">
+                                <span x-show="problem.solved" class="text-green-400 text-lg">✅</span>
+                                <span x-show="!problem.solved" class="text-slate-600 group-hover:text-accent transition">○</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="font-medium group-hover:text-accent transition" x-text="problem.title"></span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span 
+                                    class="px-2 py-1 rounded text-xs font-semibold"
+                                    :class="{
+                                        'bg-green-900/50 text-green-300': problem.difficulty === 'Easy',
+                                        'bg-yellow-900/50 text-yellow-300': problem.difficulty === 'Medium',
+                                        'bg-red-900/50 text-red-300': problem.difficulty === 'Hard',
+                                    }"
+                                    x-text="problem.difficulty"
+                                ></span>
+                            </td>
+                            <td class="px-4 py-3 hidden md:table-cell">
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="company in (problem.companies || []).slice(0, 1)" :key="company">
+                                        <span class="px-2 py-0.5 bg-blue-900/50 text-blue-300 rounded text-xs font-semibold whitespace-nowrap">
+                                            <span x-text="getCompanyEmoji(company)"></span>
+                                            <span x-text="company" class="ml-1"></span>
+                                        </span>
+                                    </template>
+                                    <template x-for="topic in (problem.topics || []).slice(0, 1)" :key="topic.id">
+                                        <span class="px-2 py-0.5 bg-slate-700 rounded text-xs text-slate-300 whitespace-nowrap" x-text="topic.name"></span>
+                                    </template>
+                                    <span x-show="((problem.companies || []).length + (problem.topics || []).length) > 2" 
+                                          class="px-2 py-0.5 text-xs text-slate-500" 
+                                          x-text="'+' + ((problem.companies || []).length + (problem.topics || []).length - 2)"></span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 hidden md:table-cell text-sm text-slate-400 text-right">
+                                <span x-text="problem.acceptance_rate + '%'"></span>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+            
+            <div x-show="problems.length === 0 && !loading" class="p-12 text-center">
+                <div class="text-6xl mb-4">🔍</div>
+                <h3 class="text-xl font-bold mb-2">No problems found</h3>
+                <p class="text-slate-400 mb-4">Try adjusting your filters</p>
+                <button @click="resetFilters()" class="px-6 py-2 bg-accent text-primary rounded-lg font-semibold btn-glow">
+                    Reset Filters
+                </button>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div x-show="!loading && problems.length > 0" x-cloak class="flex justify-between items-center mt-6">
+            <button 
+                @click="prevPage()"
+                :disabled="!hasPrev"
+                class="px-4 py-2 glass rounded-lg hover:border-accent/50 transition disabled:opacity-50 disabled:cursor-not-allowed btn-glow"
+            >
+                ← Previous
+            </button>
+            <div class="text-slate-400 text-sm">
+                Page <span x-text="currentPage"></span>
+            </div>
+            <button 
+                @click="nextPage()"
+                :disabled="!hasNext"
+                class="px-4 py-2 glass rounded-lg hover:border-accent/50 transition disabled:opacity-50 disabled:cursor-not-allowed btn-glow"
+            >
+                Next →
             </button>
         </div>
+        
     </div>
-    
-    <!-- Pagination -->
-    <div x-show="!loading && problems.length > 0" x-cloak class="flex justify-between items-center mt-6">
-        <button 
-            @click="prevPage()"
-            :disabled="!hasPrev"
-            class="px-4 py-2 bg-secondary border border-slate-700 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-            ← Previous
-        </button>
-        <div class="text-slate-400 text-sm">
-            Page <span x-text="currentPage"></span>
-        </div>
-        <button 
-            @click="nextPage()"
-            :disabled="!hasNext"
-            class="px-4 py-2 bg-secondary border border-slate-700 rounded-lg hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-            Next →
-        </button>
-    </div>
-    
 </div>
 {% endblock %}
 
@@ -212,7 +236,6 @@ function problemList() {
                 const response = await apiFetch('/api/companies/');
                 if (response.ok) {
                     this.availableCompanies = await response.json();
-                    console.log('✅ Loaded', this.availableCompanies.length, 'companies');
                 }
             } catch (e) {
                 console.error('loadCompanies error:', e);

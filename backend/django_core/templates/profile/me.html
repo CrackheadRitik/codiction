@@ -3,7 +3,7 @@
 {% block title %}Profile - Codiction{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-6 py-8" x-data="profilePage()" x-init="init()">
+<div class="max-w-5xl mx-auto px-6 py-8" x-data="profilePage()" x-init="setTimeout(() => init(), 50)">
     
     <!-- Loading -->
     <div x-show="loading" class="text-center py-12">
@@ -20,20 +20,20 @@
     <div x-show="!loading && !error" x-cloak>
         
         <!-- Header Card -->
-        <div class="bg-secondary rounded-xl border border-slate-800 p-6 mb-6">
+        <div class="glass rounded-xl p-6 mb-6 card-hover">
             <div class="flex items-start gap-6 flex-wrap">
                 <!-- Avatar -->
-                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-accent to-purple-500 flex items-center justify-center text-3xl font-bold text-white">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-accent to-purple-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg">
                     <span x-text="user?.email?.substring(0, 2).toUpperCase() || '??'"></span>
                 </div>
                 
                 <!-- User Info -->
                 <div class="flex-1 min-w-0">
-                    <h1 class="text-3xl font-bold mb-1" x-text="user?.email?.split('@')[0] || 'User'"></h1>
+                    <h1 class="text-3xl font-bold mb-1 gradient-text" x-text="user?.email?.split('@')[0] || 'User'"></h1>
                     <p class="text-slate-400 mb-3" x-text="user?.email"></p>
                     
                     <div class="flex items-center gap-4 flex-wrap">
-                        <span class="px-3 py-1 bg-slate-800 rounded-full text-sm">
+                        <span class="px-3 py-1 glass rounded-full text-sm">
                             <span class="text-accent font-semibold" x-text="user?.role || 'user'"></span>
                         </span>
                         <span class="text-slate-400 text-sm">
@@ -45,7 +45,7 @@
                 <!-- Action Buttons -->
                 <button 
                     @click="editing = !editing"
-                    class="px-4 py-2 bg-accent text-primary rounded-lg font-semibold hover:bg-sky-400 transition"
+                    class="px-4 py-2 bg-gradient-to-r from-accent to-purple-500 text-white rounded-lg font-semibold btn-glow"
                 >
                     <span x-show="!editing">✏️ Edit Profile</span>
                     <span x-show="editing" x-cloak>✖ Cancel</span>
@@ -53,30 +53,32 @@
             </div>
             
             <!-- Bio -->
-            <div x-show="user?.bio" class="mt-4 pt-4 border-t border-slate-800">
+            <div x-show="user?.bio" class="mt-4 pt-4 border-t border-slate-800/50">
                 <p class="text-slate-300" x-text="user?.bio"></p>
             </div>
         </div>
         
         <!-- Edit Form -->
-        <div x-show="editing" x-cloak class="bg-secondary rounded-xl border border-slate-800 p-6 mb-6">
+        <div x-show="editing" x-cloak class="glass rounded-xl p-6 mb-6">
             <h2 class="text-xl font-bold mb-4">Edit Profile</h2>
             <form @submit.prevent="saveProfile()" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium mb-2">First Name</label>
-                    <input 
-                        type="text" 
-                        x-model="form.first_name"
-                        class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
-                    >
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-2">Last Name</label>
-                    <input 
-                        type="text" 
-                        x-model="form.last_name"
-                        class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
-                    >
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">First Name</label>
+                        <input 
+                            type="text" 
+                            x-model="form.first_name"
+                            class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Last Name</label>
+                        <input 
+                            type="text" 
+                            x-model="form.last_name"
+                            class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
+                        >
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-2">Bio</label>
@@ -84,7 +86,7 @@
                         x-model="form.bio"
                         rows="3"
                         maxlength="500"
-                        class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
+                        class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
                     ></textarea>
                     <p class="text-xs text-slate-500 mt-1" x-text="(form.bio?.length || 0) + '/500'"></p>
                 </div>
@@ -94,7 +96,7 @@
                         type="url" 
                         x-model="form.avatar_url"
                         placeholder="https://example.com/avatar.png"
-                        class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-accent"
+                        class="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg focus:outline-none focus:border-accent transition"
                     >
                 </div>
                 
@@ -109,7 +111,7 @@
                 <button 
                     type="submit"
                     :disabled="saving"
-                    class="px-6 py-2 bg-accent text-primary rounded-lg font-semibold hover:bg-sky-400 transition disabled:opacity-50"
+                    class="px-6 py-2 bg-gradient-to-r from-accent to-purple-500 text-white rounded-lg font-semibold btn-glow disabled:opacity-50"
                 >
                     <span x-show="!saving">Save Changes</span>
                     <span x-show="saving" x-cloak>Saving...</span>
@@ -119,30 +121,132 @@
         
         <!-- Stats Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <div class="bg-secondary rounded-xl border border-slate-800 p-6 text-center">
-                <div class="text-3xl font-bold text-accent mb-1" x-text="stats?.total_solved || 0"></div>
+            <div class="glass rounded-xl p-6 text-center card-hover">
+                <div class="text-3xl font-bold gradient-text mb-1" x-text="stats?.total_solved || 0"></div>
                 <div class="text-sm text-slate-400">Problems Solved</div>
             </div>
-            <div class="bg-secondary rounded-xl border border-slate-800 p-6 text-center">
+            <div class="glass rounded-xl p-6 text-center card-hover">
                 <div class="text-3xl font-bold text-green-400 mb-1" x-text="stats?.easy_solved || 0"></div>
                 <div class="text-sm text-slate-400">Easy</div>
             </div>
-            <div class="bg-secondary rounded-xl border border-slate-800 p-6 text-center">
+            <div class="glass rounded-xl p-6 text-center card-hover">
                 <div class="text-3xl font-bold text-yellow-400 mb-1" x-text="stats?.medium_solved || 0"></div>
                 <div class="text-sm text-slate-400">Medium</div>
             </div>
-            <div class="bg-secondary rounded-xl border border-slate-800 p-6 text-center">
+            <div class="glass rounded-xl p-6 text-center card-hover">
                 <div class="text-3xl font-bold text-red-400 mb-1" x-text="stats?.hard_solved || 0"></div>
                 <div class="text-sm text-slate-400">Hard</div>
             </div>
         </div>
         
+        <!-- 🎯 Weakness Analysis -->
+        <div x-show="weakness && weakness.topic_stats && weakness.topic_stats.length > 0" x-cloak class="glass rounded-xl p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-xl font-bold">🎯 Weakness Analysis</h3>
+                    <p class="text-sm text-slate-400">Based on your submission history</p>
+                </div>
+                <button 
+                    @click="regenerateWeakness()"
+                    :disabled="regenerating"
+                    class="px-3 py-1.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-lg text-sm transition"
+                >
+                    <span x-show="!regenerating">🔄 Refresh</span>
+                    <span x-show="regenerating" x-cloak>Analyzing...</span>
+                </button>
+            </div>
+            
+            <!-- Overall accuracy -->
+            <div class="mb-6 p-4 bg-slate-800/50 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-300 font-medium">Overall Accuracy</span>
+                    <span class="text-3xl font-bold" :class="{
+                        'text-red-400': weakness.overall_accuracy < 50,
+                        'text-yellow-400': weakness.overall_accuracy >= 50 && weakness.overall_accuracy < 70,
+                        'text-green-400': weakness.overall_accuracy >= 70,
+                    }" x-text="weakness.overall_accuracy.toFixed(0) + '%'"></span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div 
+                        class="h-full rounded-full transition-all duration-1000"
+                        :class="{
+                            'bg-red-500': weakness.overall_accuracy < 50,
+                            'bg-yellow-500': weakness.overall_accuracy >= 50 && weakness.overall_accuracy < 70,
+                            'bg-green-500': weakness.overall_accuracy >= 70,
+                        }"
+                        :style="'width: ' + weakness.overall_accuracy + '%'"
+                    ></div>
+                </div>
+            </div>
+            
+            <!-- Topic breakdown -->
+            <div class="space-y-3 mb-6">
+                <h4 class="font-semibold text-slate-300 mb-2">Topic Performance</h4>
+                <template x-for="stat in weakness.topic_stats" :key="stat.topic_slug">
+                    <div class="flex items-center gap-3">
+                        <span class="w-32 text-sm text-slate-300 truncate" :title="stat.topic_name" x-text="stat.topic_name"></span>
+                        <div class="flex-1 bg-slate-800/50 rounded-full h-3 overflow-hidden">
+                            <div 
+                                class="h-full rounded-full transition-all duration-500"
+                                :class="{
+                                    'bg-red-500': stat.status === 'weak',
+                                    'bg-yellow-500': stat.status === 'medium',
+                                    'bg-green-500': stat.status === 'strong',
+                                }"
+                                :style="'width: ' + stat.accuracy + '%'"
+                            ></div>
+                        </div>
+                        <span class="w-14 text-right text-sm font-semibold" :class="{
+                            'text-red-400': stat.status === 'weak',
+                            'text-yellow-400': stat.status === 'medium',
+                            'text-green-400': stat.status === 'strong',
+                        }" x-text="Math.round(stat.accuracy) + '%'"></span>
+                        <span class="text-xs text-slate-500 w-12 text-right" x-text="stat.solved + '/' + stat.attempted"></span>
+                    </div>
+                </template>
+            </div>
+            
+            <!-- Recommendations -->
+            <div x-show="weakness.recommendations && weakness.recommendations.length > 0" class="pt-4 border-t border-slate-800/50">
+                <h4 class="font-semibold text-slate-300 mb-3">📚 Recommended Problems</h4>
+                <div class="space-y-2">
+                    <template x-for="rec in weakness.recommendations" :key="rec.problem_id">
+                        <a :href="'/problems/' + rec.slug + '/'" 
+                           class="block p-3 bg-slate-800/50 hover:bg-slate-800 rounded-lg transition group">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium group-hover:text-accent transition" x-text="rec.title"></span>
+                                    <span class="text-xs px-2 py-0.5 rounded" :class="{
+                                        'bg-green-900/50 text-green-300': rec.difficulty === 'Easy',
+                                        'bg-yellow-900/50 text-yellow-300': rec.difficulty === 'Medium',
+                                        'bg-red-900/50 text-red-300': rec.difficulty === 'Hard',
+                                    }" x-text="rec.difficulty"></span>
+                                </div>
+                                <span class="text-xs text-slate-500" x-text="rec.topic"></span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1" x-text="rec.reason"></p>
+                        </a>
+                    </template>
+                </div>
+            </div>
+        </div>
+        
+        <!-- No Weakness Data Yet -->
+        <div x-show="weakness && (!weakness.topic_stats || weakness.topic_stats.length === 0)" x-cloak class="glass rounded-xl p-6 mb-6 text-center">
+            <div class="text-5xl mb-3">🎯</div>
+            <h3 class="text-xl font-bold mb-2">No Weakness Data Yet</h3>
+            <p class="text-slate-400 mb-4">Solve some problems to see your weakness analysis</p>
+            <a href="/problems/" class="inline-block px-6 py-2 bg-gradient-to-r from-accent to-purple-500 text-white rounded-lg font-semibold btn-glow">
+                Start Solving →
+            </a>
+        </div>
+        
         <!-- Rank Card -->
-        <div class="bg-secondary rounded-xl border border-slate-800 p-6 mb-6">
+        <div class="glass rounded-xl p-6 mb-6 card-hover">
             <h3 class="text-lg font-bold mb-4">🏆 Global Rank</h3>
             <div class="flex items-center justify-between">
                 <div>
-                    <div class="text-3xl font-bold text-accent">
+                    <div class="text-4xl font-black gradient-text">
                         #<span x-text="myRank?.rank || '—'"></span>
                     </div>
                     <div class="text-sm text-slate-400 mt-1">
@@ -157,8 +261,8 @@
         </div>
         
         <!-- Recent Submissions -->
-        <div class="bg-secondary rounded-xl border border-slate-800 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-700">
+        <div class="glass rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800/50">
                 <h3 class="text-lg font-bold">📝 Recent Submissions</h3>
             </div>
             
@@ -167,7 +271,7 @@
             </div>
             
             <table x-show="submissions.length > 0" class="w-full">
-                <thead class="bg-slate-800/50 text-left text-sm text-slate-400">
+                <thead class="bg-slate-800/30 text-left text-sm text-slate-400">
                     <tr>
                         <th class="px-6 py-3">Problem</th>
                         <th class="px-6 py-3">Language</th>
@@ -175,9 +279,9 @@
                         <th class="px-6 py-3 text-right">Time</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800">
+                <tbody class="divide-y divide-slate-800/50">
                     <template x-for="sub in submissions" :key="sub.id">
-                        <tr class="hover:bg-slate-800/50 transition">
+                        <tr class="hover:bg-slate-800/30 transition">
                             <td class="px-6 py-3">
                                 <a :href="'/problems/' + sub.problem_slug + '/'" class="hover:text-accent transition">
                                     <span x-text="sub.problem_title"></span>
@@ -211,10 +315,12 @@ function profilePage() {
         stats: null,
         myRank: null,
         submissions: [],
+        weakness: null,
         loading: true,
         error: null,
         editing: false,
         saving: false,
+        regenerating: false,
         saveError: null,
         saveSuccess: false,
         form: {
@@ -227,11 +333,13 @@ function profilePage() {
         async init() {
             try {
                 await this.loadProfile();
-                await this.loadStats();
-                await this.loadRank();
-                await this.loadSubmissions();
+                await Promise.all([
+                    this.loadStats(),
+                    this.loadRank(),
+                    this.loadSubmissions(),
+                    this.loadWeakness(),
+                ]);
                 
-                // Initialize form
                 this.form.first_name = this.user?.first_name || '';
                 this.form.last_name = this.user?.last_name || '';
                 this.form.bio = this.user?.bio || '';
@@ -250,14 +358,12 @@ function profilePage() {
         },
         
         async loadStats() {
-            // Calculate stats from submissions
             try {
                 const response = await apiFetch('/api/submissions/?page_size=100');
                 if (response.ok) {
                     const data = await response.json();
                     const subs = data.results || data;
                     const solved = new Set();
-                    const solvedByDifficulty = { Easy: new Set(), Medium: new Set(), Hard: new Set() };
                     
                     for (const s of subs) {
                         if (s.verdict === 'AC' && !s.is_sample_run) {
@@ -298,6 +404,30 @@ function profilePage() {
                 }
             } catch (e) {
                 console.log('Submissions error:', e);
+            }
+        },
+        
+        async loadWeakness() {
+            try {
+                const response = await apiFetch('/api/analytics/weakness/');
+                if (response.ok) {
+                    this.weakness = await response.json();
+                    console.log('✅ Weakness loaded:', this.weakness);
+                }
+            } catch (e) {
+                console.log('Weakness error:', e);
+            }
+        },
+        
+        async regenerateWeakness() {
+            this.regenerating = true;
+            try {
+                await apiFetch('/api/analytics/weakness/regenerate/', {method: 'POST'});
+                await this.loadWeakness();
+            } catch (e) {
+                console.error('Regenerate error:', e);
+            } finally {
+                this.regenerating = false;
             }
         },
         
