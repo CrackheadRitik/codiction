@@ -14,6 +14,7 @@ services:
       pip install -r requirements.txt
       python manage.py collectstatic --noinput
       python manage.py migrate --noinput
+      DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev
     startCommand: gunicorn codiction.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
     healthCheckPath: /api/health/
     envVars:
@@ -24,7 +25,7 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false          # set manually in Render dashboard
+        sync: false
       - key: REDIS_URL
         fromService:
           type: redis
@@ -33,7 +34,7 @@ services:
       - key: ALLOWED_HOSTS
         value: codiction-api.onrender.com
       - key: CORS_ALLOWED_ORIGINS
-        value: https://codiction.vercel.app
+        value: https://codiction.vercel.app,http://localhost:3000,http://localhost:5173
       - key: DEBUG
         value: "False"
       - key: WEB_CONCURRENCY
@@ -73,7 +74,6 @@ services:
       - key: DEBUG
         value: "False"
 
-
   # ─────────────────────────────────────────────
   # Redis (for Celery broker + cache)
   # ─────────────────────────────────────────────
@@ -83,6 +83,3 @@ services:
     plan: free
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
-
-    DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinpu
-    t --email admin@codiction.dev
