@@ -73,6 +73,7 @@ services:
       - key: DEBUG
         value: "False"
 
+
   # ─────────────────────────────────────────────
   # Redis (for Celery broker + cache)
   # ─────────────────────────────────────────────
@@ -82,3 +83,5 @@ services:
     plan: free
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
+
+    DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev
