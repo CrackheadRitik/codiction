@@ -14,7 +14,8 @@ services:
       pip install -r requirements.txt
       python manage.py collectstatic --noinput
       python manage.py migrate --noinput
-      DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev
+      python manage.py shell < scripts/import_codeforces.py || true
+      DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev || true
     startCommand: gunicorn codiction.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
     healthCheckPath: /api/health/
     envVars:
@@ -39,40 +40,8 @@ services:
         value: "False"
       - key: WEB_CONCURRENCY
         value: "3"
-
-  # ─────────────────────────────────────────────
-  # Celery Worker
-  # ─────────────────────────────────────────────
-  - type: worker
-    name: codiction-celery
-    runtime: python
-    region: singapore
-    plan: free
-    branch: main
-    rootDir: backend/django_core
-    buildCommand: |
-      pip install --upgrade pip
-      pip install -r requirements.txt
-    startCommand: celery -A codiction worker --loglevel=info --concurrency=2
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
-      - key: DJANGO_SETTINGS_MODULE
-        value: codiction.settings.production
-      - key: DJANGO_SECRET_KEY
-        fromService:
-          type: web
-          name: codiction-api
-          envVarKey: DJANGO_SECRET_KEY
-      - key: DATABASE_URL
-        sync: false
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: codiction-redis
-          property: connectionString
-      - key: DEBUG
-        value: "False"
+      - key: JUDGE0_MOCK_MODE
+        value: "true"
 
   # ─────────────────────────────────────────────
   # Redis (for Celery broker + cache)
