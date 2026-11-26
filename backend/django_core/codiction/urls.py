@@ -7,7 +7,15 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
+from django.http import JsonResponse
 
+def health(request):
+    return JsonResponse({"status": "ok"})
+
+urlpatterns = [
+    path("api/health/", health, name="health"),
+    # ... your existing patterns
+]
 
 def health_check(request):
     """Health check endpoint."""
