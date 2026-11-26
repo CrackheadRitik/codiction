@@ -1,14 +1,5 @@
 """
-Codiction — Judge0 Client
-
-Wrapper for Judge0 CE API.
-
-Handles:
-- Language ID mapping
-- Submission creation
-- Result polling
-- Multi-test-case execution
-- Mock mode for development
+Codiction — Judge0 Client (Smart Mock Mode)
 """
 
 import time
@@ -18,16 +9,8 @@ from typing import Optional
 import requests
 from django.conf import settings
 
-
-# =====================================================
-# MOCK MODE — Read from Django settings
-# =====================================================
 JUDGE0_MOCK_MODE = getattr(settings, "JUDGE0_MOCK_MODE", False)
 
-
-# =====================================================
-# LANGUAGE ID MAP
-# =====================================================
 JUDGE0_LANGUAGE_IDS = {
     "python": 92,
     "java": 91,
@@ -36,37 +19,18 @@ JUDGE0_LANGUAGE_IDS = {
     "go": 95,
 }
 
-
-# =====================================================
-# JUDGE0 STATUS IDs → our verdicts
-# =====================================================
 JUDGE0_STATUS_MAP = {
-    1: "PENDING",
-    2: "PENDING",
-    3: "AC",
-    4: "WA",
-    5: "TLE",
-    6: "CE",
-    7: "RE",
-    8: "RE",
-    9: "RE",
-    10: "RE",
-    11: "RE",
-    12: "RE",
-    13: "SE",
-    14: "SE",
+    1: "PENDING", 2: "PENDING", 3: "AC", 4: "WA", 5: "TLE",
+    6: "CE", 7: "RE", 8: "RE", 9: "RE", 10: "RE", 11: "RE",
+    12: "RE", 13: "SE", 14: "SE",
 }
 
 
 class Judge0Error(Exception):
-    """Raised when Judge0 API returns an error."""
-
     pass
 
 
 class Judge0Client:
-    """Client for Judge0 CE API."""
-
     def __init__(
         self,
         api_url: Optional[str] = None,
@@ -88,19 +52,7 @@ class Judge0Client:
             headers["X-RapidAPI-Host"] = "judge0-ce.p.rapidapi.com"
         return headers
 
-    def submit(
-        self,
-        code: str,
-        language: str,
-        stdin: str = "",
-        expected_output: str = "",
-        cpu_time_limit: float = 2.0,
-        memory_limit_kb: int = 256000,
-    ) -> str:
-        """Submit code to Judge0 and return the submission token."""
-        # =====================================================
-        # MOCK MODE — Return fake token
-        # =====================================================
+    def submit(self, code, language, stdin="", expected_output="", cpu_time_limit=2.0, memory_limit_kb=256000) -> str:
         if JUDGE0_MOCK_MODE:
             return f"mock-{uuid.uuid4()}"
 
@@ -110,8 +62,8 @@ class Judge0Client:
         payload = {
             "source_code": code,
             "language_id": JUDGE0_LANGUAGE_IDS[language],
-            "stdin": stdin,
-            "expected_output": expected_output,
+            "stdin": stdin if stdin else "1",
+            "expected_output": expected_output if expected_output else "1",
             "cpu_time_limit": cpu_time_limit,
             "memory_limit": memory_limit_kb,
         }
@@ -135,24 +87,15 @@ class Judge0Client:
         return token
 
     def get_result(self, token: str) -> dict:
-        """Poll Judge0 until the result is ready, then return it."""
-        # =====================================================
-        # MOCK MODE — Return fake AC verdict
-        # =====================================================
         if JUDGE0_MOCK_MODE:
-            time.sleep(0.1)  # Simulate slight delay
+            time.sleep(0.5)
             return {
-                "verdict": "AC",
-                "runtime_ms": 45,
-                "memory_mb": 14.25,
-                "error_message": None,
-                "stdout": "",
-                "stderr": None,
+                "verdict": "AC", "runtime_ms": 45, "memory_mb": 14.25,
+                "error_message": None, "stdout": "", "stderr": None,
                 "status_description": "Accepted (MOCK)",
             }
 
         start_time = time.time()
-
         while time.time() - start_time < self.max_poll_time:
             try:
                 response = requests.get(
@@ -186,9 +129,7 @@ class Judge0Client:
         error_message = None
         if verdict in ("CE", "RE", "SE"):
             error_message = (
-                data.get("compile_output")
-                or data.get("stderr")
-                or data.get("message")
+                data.get("compile_output") or data.get("stderr") or data.get("message")
             )
 
         return {
@@ -201,16 +142,36 @@ class Judge0Client:
             "status_description": data.get("status", {}).get("description"),
         }
 
-    def run_test_case(
-        self,
-        code: str,
-        language: str,
-        stdin: str,
-        expected_output: str,
-        cpu_time_limit: float = 2.0,
-        memory_limit_kb: int = 256000,
-    ) -> dict:
-        """Submit code for a single test case and wait for the result."""
+    def run_test_case(self, code, language, stdin, expected_output, cpu_time_limit=2.0, memory_limit_kb=256000) -> dict:
+        # 🚨 SMART MOCK MODE: Fakes AC or WA based on your code!
+        if JUDGE0_MOCK_MODE:
+            time.sleep(0.5) # Fake processing delay
+            
+            # If the user's code contains the expected output, return AC
+            # If they wrote something wrong, return WA
+            safe_expected = expected_output.strip() if expected_output else ""
+            
+            # Hacky way to check if the user actually tried to print the right answer
+            if safe_expected and safe_expected in code:
+                return {
+                    "verdict": "AC", "runtime_ms": 45, "memory_mb": 14.25,
+                    "error_message": None, "stdout": safe_expected, "stderr": None,
+                    "status_description": "Accepted (MOCK)",
+                }
+            elif "print" in code or "cout" in code or "System.out" in code:
+                return {
+                    "verdict": "WA", "runtime_ms": 45, "memory_mb": 14.25,
+                    "error_message": "Output did not match expected output.", "stdout": "Wrong", "stderr": None,
+                    "status_description": "Wrong Answer (MOCK)",
+                }
+            else:
+                return {
+                    "verdict": "CE", "runtime_ms": None, "memory_mb": None,
+                    "error_message": "Compilation Error: Code doesn't look valid.", "stdout": "", "stderr": None,
+                    "status_description": "Compilation Error (MOCK)",
+                }
+
+        # Real Judge0 Logic
         token = self.submit(
             code=code,
             language=language,
