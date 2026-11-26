@@ -84,4 +84,5 @@ services:
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
 
-    DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev
+    DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinpu
+    t --email admin@codiction.dev
