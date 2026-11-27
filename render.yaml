@@ -16,7 +16,7 @@ services:
       python manage.py migrate --noinput
       python manage.py shell < scripts/import_codeforces.py || true
       DJANGO_SUPERUSER_PASSWORD=AdminPassword123! python manage.py createsuperuser --noinput --email admin@codiction.dev || true
-    startCommand: gunicorn codiction.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
+    startCommand: daphne -b 0.0.0.0 -p $PORT codiction.asgi:application
     healthCheckPath: /api/health/
     envVars:
       - key: PYTHON_VERSION
